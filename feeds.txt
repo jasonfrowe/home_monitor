@@ -1,2 +1,7 @@
-# Type|Name|Host|Port|Path|StartTag|EndTag|SkipFirst
-1|Slashdot|rss.slashdot.org|80|/Slashdot/slashdot|<title>|</title>|1
+# Type|Name|Host|Port|Path        Type: 0 weather station, 1 others
+# Change the hosts to yours. The ones on port 8080 come from src/rss_proxy.py
+0|Weewx|192.168.1.40|80|/weewx/rss.xml
+1|Slashdot|192.168.1.50|8080|/slashdot
+1|CBC News|192.168.1.50|8080|/cbc
+1|BBC News|192.168.1.50|8080|/bbc
+1|Sherbrooke Weather|192.168.1.50|8080|/wea

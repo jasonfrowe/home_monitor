@@ -1,0 +1,12 @@
+Home Monitor: news and weather feeds, over WiFi.
+
+  load homemonitor.rp6502 [feeds.txt]
+
+Left, Right, Tab, 1-9    another feed
+Up, Down, PgUp, PgDn     another story
+R                        read all feeds again
+Space                    the tour: everything, one by one
+Esc, Q                   quit
+
+feeds.txt has a line for each feed: Type|Name|Host|Port|Path
+Type is 0 for a weather station, 1 for others.

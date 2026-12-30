@@ -14,41 +14,41 @@
             }
         },
         {
-            "name": "cc65/Debug",
-            "displayName": "cc65/Debug",
-            "description": "cc65, with debug information",
+            "name": "llvm-mos/Debug",
+            "displayName": "llvm-mos/Debug",
+            "description": "llvm-mos, with debug information",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/cc65/debug",
+            "binaryDir": "${sourceDir}/build/llvm-mos/debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CC65_TARGET_SYSTEM": "rp6502"
+                "LLVM_MOS_PLATFORM": "rp6502"
             }
         },
         {
-            "name": "cc65/Release",
-            "displayName": "cc65/Release",
-            "description": "cc65, optimized",
+            "name": "llvm-mos/Release",
+            "displayName": "llvm-mos/Release",
+            "description": "llvm-mos, optimized",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/cc65/release",
+            "binaryDir": "${sourceDir}/build/llvm-mos/release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "CC65_TARGET_SYSTEM": "rp6502"
+                "LLVM_MOS_PLATFORM": "rp6502"
             }
         }
     ],
     "buildPresets": [
         {
-            "name": "cc65/Debug",
-            "displayName": "cc65/Debug",
-            "configurePreset": "cc65/Debug",
+            "name": "llvm-mos/Debug",
+            "displayName": "llvm-mos/Debug",
+            "configurePreset": "llvm-mos/Debug",
             "targets": [
                 "all"
             ]
         },
         {
-            "name": "cc65/Release",
-            "displayName": "cc65/Release",
-            "configurePreset": "cc65/Release",
+            "name": "llvm-mos/Release",
+            "displayName": "llvm-mos/Release",
+            "configurePreset": "llvm-mos/Release",
             "targets": [
                 "all"
             ]

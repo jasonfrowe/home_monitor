@@ -1,0 +1,4 @@
+# What's shown without a feeds.txt
+0|Weather station|-|0|ROM:weather.xml
+1|Picocomputer|-|0|ROM:news.xml
+1|Not there|-|0|ROM:nothing.xml

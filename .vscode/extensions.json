@@ -1,6 +1,7 @@
 {
     "recommendations": [
+        "ms-python.debugpy",
         "ms-vscode.cpptools-extension-pack",
-        "tlgkccampbell.code-ca65",
+        "llvm-vs-code-extensions.lldb-dap",
     ]
 }

@@ -1,5 +1,7 @@
 # Adding the RSS Proxy Script as a Systemd Service
 
+The script is `src/rss_proxy.py`. The feeds are in `FEEDS`, near its top; after a change: `sudo systemctl restart rss-proxy.service`.
+
 The standard and most robust way to do this on a Raspberry Pi is using **systemd**. This ensures the script starts after the network is ready, restarts automatically if it crashes, and logs output correctly.
 
 Here is the step-by-step guide.

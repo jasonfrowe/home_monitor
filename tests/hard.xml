@@ -1,0 +1,14 @@
+<?xml version="1.0"?><!-- a comment with <item> and - dashes -- in it -->
+<rss><channel><title>Channel</title><image><title>Image</title></image>
+<item><media:title>No</media:title><title><![CDATA[Brackets [a]] & <b>bold</b>text]]></title><description>&lt;p&gt;One&lt;/p&gt;&lt;p&gt;Two &amp;amp; 3 &lt; 4 &amp;#8212; &eacute;&lt;/p&gt;</description><content:encoded>Never</content:encoded></item>
+<ITEM>
+ <title
+   type="html">  Spaces
+   and   lines </title><description/></ITEM>
+<item><title>AT&T; &bogus; &#x41;&#66; “quotes” 😀 naïve…</title></item>
+<item><description>No title</description></item>
+<item><title></title><description></description></item>
+<entry><title>Atom</title><summary>A: 1; B: 2; C: -3°C</summary></entry>
+<item><title>LONG</title><description>DESCRIPTION</description></item>
+</channel></rss>
+<item><title>After the end</title></item>

@@ -1,119 +1,86 @@
-# Home Monitor - RSS Feed Reader
+# Home Monitor
 
-This program fetches and displays RSS feeds on your RP6502 Picocomputer. It currently supports a local WeeWX weather station and the SlashdotThis program fetches and displays RSS feeds on your RP6502 Picocomputer. It supports local weather stations (WeeWX) and internet news feeds via a lightweight proxy.
+News and weather on the [Picocomputer 6502](https://picocomputer.github.io/), over WiFi. It reads RSS and Atom feeds, up to ten, and keeps them up to date.
 
-![RP6502 Monitor Screenshot](images/Screenshot.png)
+<!-- rp6502
+preset: llvm-mos/Release
+publish: homemonitor.zip
+frames: 240
+-->
+[![Home Monitor showing a feed, the weather and the time](images/Screenshot.png)](https://jasonfrowe.github.io/home_monitor/homemonitor/)
 
-It functions as a "Dashboard," automatically refreshing every 5 minutes and formatting the output with ANSI colors for readability.
+▶ **[Try the demo in your browser](https://jasonfrowe.github.io/home_monitor/homemonitor/)** (a browser has no modem, so its feeds are made up)
 
-## Features
+- **All feeds are loaded at the start**, half a second for each, and again every 5 minutes. Changing to another one takes no time.
+- **The time, and the temperature** of your weather station, in large digits. Its other readings are always on the screen too.
+- **The tour** goes through all stories by itself, for a screen on the wall.
+- A dot marks a feed with something new. The bar under the title shows when the feed is read again.
 
-- **Configurable Feeds**: Load up to 10 different feeds via a text file on the USB drive.
-- **HTTPS Support**: Access secure feeds (CBC, BBC, etc.) using the included Python proxy.
-- **Dashboard Display**: Parses RSS data to display organized summaries (Weather Conditions vs News Headlines).
-- **ANSI Graphics**: Formats output with colors (Cyan, Yellow, Green, White) and decodes HTML entities (e.g., degree symbols).
-- **Auto-Refresh**: Updates data automatically every 5 minutes.
-- **Keyboard Control**: 
-  - **[1-9]**: Switch between loaded feeds.
-  - **[ESC]**: Exit program.
+You need a Picocomputer with WiFi (RIA-W), and firmware 0.47 or newer.
 
-## Prerequisites
+## Controls
 
-### 1. WiFi Configuration
-Before running this program, you need to configure WiFi on your RP6502-RIA-W:
+| Key | Gamepad | |
+|---|---|---|
+| Left, Right, Tab, 1-9, 0 | D-pad | Another feed |
+| Up, Down | D-pad | Another story. All of its text is shown |
+| PgUp, PgDn, Home, End | | Further |
+| R | A | Read all feeds again |
+| Space | Start | The tour |
+| Esc, Q | Home | Quit |
+
+## Setting it up
+
+1. In the monitor, connect to WiFi. `help set` has the time zone and more.
+
+   ```text
+   SET RF 1
+   SET SSID your_network_name
+   SET PASS your_network_password
+   STATUS
+   ```
+2. Change `feeds.txt` to the feeds you want.
+3. Copy it and `homemonitor.rp6502` to the same folder of a USB drive, and `load homemonitor.rp6502` there. Another list: `load homemonitor.rp6502 other.txt`.
+
+### feeds.txt
+
+A line for each feed, and `#` before a comment:
 
 ```text
-SET SSID your_network_name
-SET PASS your_network_password
-SET RF 1
-STATUS
+Type|Name|Host|Port|Path
+0|Weewx|192.168.1.40|80|/weewx/rss.xml
+1|Slashdot|192.168.1.50|8080|/slashdot
 ```
 
-### 2. HTTPS Proxy (Required for News Feeds)
-The RP6502 cannot directly connect to HTTPS (SSL) websites. To access feeds like CBC or BBC, you must run a lightweight Python script on a computer or Raspberry Pi on your local network.
+- **Type**: `0` for a weather station such as [WeeWX](https://weewx.com/), whose first readings are always shown, or `1`.
+- **Host**: a name or an address. With `-`, the path is a file on the drive.
+- The files of older versions work too: the fields after the path aren't used any more.
 
-*   **Script:** `rss_proxy.py` (included in this repo).
-*   **Installation:** See **[rss_proxy.md](rss_proxy.md)** for instructions on setting this up as a background service.
+Text like `Humidity: 85 %; Wind: 21 km/h; Pressure: 101 kPa` is shown as a table, in any feed.
 
-## Configuration (`feeds.txt`)
+### HTTPS: the proxy
 
-You must create a file named `feeds.txt` and place it on your USB drive in the same folder as the program.
-
-**Format:** Pipe-separated values (`|`).
-```text
-Type|Name|Host|Port|Path|StartTag|EndTag|SkipFirst
-```
-
-**Column Definitions:**
-1.  **Type**: `0` for Weather (special formatting), `1` for News (List view).
-2.  **Name**: Display name for the header.
-3.  **Host**: The hostname or IP address.
-4.  **Port**: `80` for HTTP, `8080` (or custom) for your Python Proxy.
-5.  **Path**: URL path to the RSS feed.
-6.  **StartTag**: XML tag to find (usually `<description>` for weather, `<title>` for news).
-7.  **EndTag**: Closing XML tag.
-8.  **SkipFirst**: `1` to skip the first item (usually the Channel Title), `0` to keep it.
-
-**Example `feeds.txt`:**
-```text
-# Weather (Local HTTP)
-0|Weewx|weatherpi.home.arpa|80|/weewx/rss.xml|<description>|</description>|0
-# News (Direct HTTP)
-1|Slashdot|rss.slashdot.org|80|/Slashdot/slashdot|<title>|</title>|1
-# News (Via Python Proxy)
-1|CBC News|192.168.1.50|8080|/cbc|<title>|</title>|1
-1|BBC News|192.168.1.50|8080|/bbc|<title>|</title>|1
-```
+Most sites want HTTPS, which the Picocomputer doesn't have. `src/rss_proxy.py` runs on another computer in your network, such as a Raspberry Pi: it fetches the feeds and hands them on, without HTML
+and with only what fits on the screen. Slashdot goes from 63 KB to 6. It needs Python 3 and nothing else. `FEEDS`, near its top, has the addresses, and [Proxy_notes.md](Proxy_notes.md) says how to start it as a service.
+`/slashdot?raw=1` gives a feed as it came.
 
 ## Building
 
+With [llvm-mos and CMake](https://picocomputer.github.io/sdk.html#installing-the-prerequisites):
+
 ```bash
-cmake --preset cc65/Release
-cmake --build --preset cc65/Release
+cmake --preset llvm-mos/Release
+cmake --build --preset llvm-mos/Release
+python3 tests/run.py
 ```
 
-This needs CMake 3.28 or later and a recent cc65, installed as in the [Picocomputer SDK guide](https://picocomputer.github.io/sdk.html#installing-the-prerequisites).
-It produces `build/cc65/release/homemonitor/homemonitor.rp6502`, ready to run on your RP6502.
+That makes `build/llvm-mos/release/homemonitor/homemonitor.rp6502`. The tests run it in the emulator, with files for feeds.
 
-## Running
+## How it works
 
-1. Copy **`build/cc65/release/homemonitor/homemonitor.rp6502`** to your USB drive.
-2. Copy **`feeds.txt`** to the same location on the USB drive.
-3. From the RP6502 monitor:
-   ```
-   load homemonitor.rp6502  
-   reset  
-   ```
-
-## How It Works
-
-1. **Modem Initialization**: Opens the `AT:` device and resets the modem emulator (`ATZ`, `ATE0`), in raw TCP mode (`\N0`).
-2. **TCP Connection**: Uses the Hayes command `ATDhostname:port` to open a raw TCP stream to the server.
-3. **HTTP Request**: Sends a `GET` request with `Connection: close`.
-4. **Data Retrieval**: Uses the standard library `read()` function (Kernel Block Read) to pull data into a 16KB global buffer. This is significantly faster than stack-based operations.
-5. **Parsing & Filtering**:
-   - Scans for specific tags (`<description>` for weather, `<title>` for news).
-   - Filters out unwanted metadata (e.g., channel descriptions).
-   - Decodes HTML entities (like `&#176;` for degrees).
-
-## Technical Details
-
-- **Memory Management**: Uses a **16KB global buffer** to ensure full HTTP headers and RSS bodies are captured.
-- **Keyboard Mapping**: The keyboard state is mapped to XRAM address **0x8000** to avoid collisions with Video RAM and the System Stack.
-- **ANSI Codes**: Uses standard ANSI escape codes for screen clearing and text coloring.
-- **Word Wrapping**: Implements custom logic to handle 80-column wrapping and UTF-8 multibyte characters (Smart Quotes, Em Dashes).
-
-## Troubleshooting
-
-*   **"Error: Could not open feeds.txt"**: Ensure the file exists on the USB drive and is in the current directory.
-*   **"No RSS items found"**:
-    *   If using a direct link, the server might be forcing HTTPS. Use the Proxy.
-    *   Check your `StartTag` and `EndTag` in `feeds.txt`.
-*   **"Connection Failed"**:
-    *   Verify the IP address in `feeds.txt`.
-    *   If using the proxy, check that the firewall on the Pi allows port 8080.
-
-## References
-
-- [RP6502-RIA-W Documentation](https://picocomputer.github.io/ria_w.html)
-- [WeeWX Weather Software](https://weewx.com/)
+- **The modem** dials from its own name: opening `AT:E0\N0Dhost:port` turns the echo off, chooses plain TCP, and calls. `feeds.c` then asks for the feed, and stops as soon as it has the last byte.
+- **The parser** (`story.c`) takes the feed as it comes, 128 bytes at a time, so its size doesn't matter. It undoes CDATA, entities, HTML and UTF-8, and keeps titles and texts in XRAM.
+- **There's a slot in XRAM** for each feed, and a spare one. A feed is read into the spare one, so the old stories stay until the new ones are complete.
+- **Nothing takes long**: each turn of the main loop draws one row, or reads one piece. So the keys always work.
+- **The screen** is 640x480: text in 16 colors, and a band of 2-bit graphics with a palette for every 4 lines, which is the gradient.
+- `tools/gen_art.py` makes the fonts: [Barlow](https://github.com/jpt/barlow) (SIL Open Font License) and the Picocomputer's own (BSD-3-Clause). The licenses are in `images/`.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Picocomputer</title>
+<item><title>A home computer from 1982, and it was made this year</title><description><![CDATA[<p>The Picocomputer 6502 has a real W65C02S at up to 8 MHz, 64 KB of RAM and another 64 KB for pictures and sound. Two Raspberry Pi Picos do the rest: <b>USB</b>, VGA, WiFi and the operating system.</p>]]></description></item>
+<item><title>It reads the news</title><description>Home Monitor reads RSS and Atom feeds over WiFi, through the Picocomputer&#8217;s modem: it dials a web server as if it were a bulletin board. Each feed goes into video memory, so changing to another one takes no time.</description></item>
+<item><title>S&#233;curit&eacute;: why HTTPS takes a second computer</title><description>Encryption is a lot of work for an 8-bit processor. A small Python program on any other computer in the house, such as a Raspberry Pi, fetches the feeds and hands them on. It also trims them: 60 KB of Slashdot becomes 6.</description></item>
+<item><title>Letters with accents work: &#201;t&#233;, &#209;and&#250;, &#216;resund, K&#246;ln, &#171;Fran&#231;ais&#187;</title><description>Everything in Latin-1 has a letter in the font. Others turn into the nearest thing, or a question mark.</description></item>
+<item><title>Take the tour</title><description>Press Space, and it goes through all stories of all feeds by itself, 12 seconds for each. A dot marks a feed with something new.</description></item>
+<item><title>Weather stations</title><description>Readings such as &#8220;Humidity: 85 %; Wind: 11 km/h&#8221; are shown as a table, and the first temperature in large digits next to the clock.</description></item>
+<item><title>Your own feeds go in feeds.txt</title><description>One line for each, up to ten: a type, a name, a host, a port and a path. See README.md.</description></item>
+</channel></rss>
