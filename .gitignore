@@ -4,3 +4,5 @@ __pycache__
 .DS_Store
 /feeds_local.txt
 tools/rp6502.py.bak
+/tools/rp6502-*
+/tools/msbasic-*

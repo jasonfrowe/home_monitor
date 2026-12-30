@@ -18,7 +18,7 @@ char *strstr(const char *haystack, const char *needle);
 #define BUFFER_SIZE 16384
 #define UPDATE_INTERVAL_MIN 5
 #define TICKS_PER_MIN (60UL * CLOCKS_PER_SEC) 
-#define TIMEZONE_OFFSET -5      /* EST = -5, EDT = -4 */
+#define SECONDS(s) ((unsigned long)(s) * CLOCKS_PER_SEC)
 #define SCREEN_WIDTH     78     /* Adjusted to indents */
 #define MAX_SCREEN_LINES 22     /* Stop printing after this many lines to prevent scrolling */
 #define MAX_FEEDS       10      /* Maximum number of feeds to load */
@@ -33,14 +33,6 @@ char *strstr(const char *haystack, const char *needle);
 // Macro to check if a key is pressed
 #define key(code) (keystates[code >> 3] & (1 << (code & 7)))
 
-/* RIA Opcodes */
-#ifndef RIA_OP_READ_XRAM
-#define RIA_OP_READ_XRAM 0x06
-#endif
-#ifndef RIA_OP_READ_XSTACK
-#define RIA_OP_READ_XSTACK 0x0B
-#endif
-
 /* --- ANSI Color Macros --- */
 #define ANSI_CLS        "\x1b[2J\x1b[H"
 #define ANSI_RESET      "\x1b[0m"
@@ -54,7 +46,6 @@ char *strstr(const char *haystack, const char *needle);
 
 /* --- Globals --- */
 static char g_buffer[BUFFER_SIZE];
-static char g_read_temp[256];
 static char g_temp_line[128];
 uint8_t keystates[KEYBOARD_BYTES] = {0};
 
@@ -366,39 +357,27 @@ static int modem_read_char(int fd, char* ch, unsigned long timeout) {
     unsigned long start = clock();
     int count;
     while ((clock() - start) < timeout) {
-        ria_push_char(1);
-        ria_set_ax(fd);
-        count = ria_call_int(RIA_OP_READ_XSTACK);
-        if (count == 1) {
-            *ch = ria_pop_char();
-            return 1;
-        }
+        count = read_xstack(ch, 1, fd);
+        if (count == 1) return 1;
     }
     return 0;
 }
 
 static void modem_send(int fd, const char* str) {
-    int len, i;
-    len = strlen(str);
-    for (i = len - 1; i >= 0; i--) ria_push_char(str[i]);
-    ria_set_ax(fd);
-    ria_call_int(RIA_OP_WRITE_XSTACK);
+    write(fd, str, strlen(str));
 }
 
 static int modem_read_bulk(int fd, char* buf, int max_len, unsigned long timeout) {
     unsigned long start = clock();
     int total = 0;
-    int count, i, chunk;
+    int count, chunk;
     
     while (total < max_len && (clock() - start) < timeout) {
         chunk = max_len - total;
         if (chunk > 256) chunk = 256;
-        ria_push_int(chunk);
-        ria_set_ax(fd);
-        count = ria_call_int(RIA_OP_READ_XSTACK);
+        count = read_xstack(buf + total, chunk, fd);
         if (count > 0) {
-            for (i = 0; i < count; i++) g_read_temp[i] = ria_pop_char();
-            for (i = 0; i < count; i++) buf[total++] = g_read_temp[i];
+            total += count;
             start = clock();
         }
     }
@@ -430,9 +409,10 @@ static int fetch_data(void) {
     }
 
     modem_send(fd, "ATZ\r\n");
-    modem_read_bulk(fd, g_buffer, 256, 200);
-    modem_send(fd, "ATE0\r\n");
-    modem_read_bulk(fd, g_buffer, 256, 200);
+    modem_read_bulk(fd, g_buffer, 256, SECONDS(2));
+    /* \N0 is raw TCP: the default, telnet, sends its own bytes before the GET */
+    modem_send(fd, "ATE0\\N0\r\n");
+    modem_read_bulk(fd, g_buffer, 256, SECONDS(2));
 
     printf("Connecting to %s...", current_feed.host);
     
@@ -444,10 +424,10 @@ static int fetch_data(void) {
     modem_send(fd, g_temp_line);
 
     start = clock();
-    while ((clock() - start) < 5000) {
+    while ((clock() - start) < SECONDS(50)) {
         line_len = 0;
-        while (line_len < 63 && (clock() - start) < 5000) {
-             int res = modem_read_char(fd, &ch, 50);
+        while (line_len < 63 && (clock() - start) < SECONDS(50)) {
+             int res = modem_read_char(fd, &ch, CLOCKS_PER_SEC / 2);
              if (res == 1) {
                  if (ch == '\n' || ch == '\r') break;
                  g_temp_line[line_len++] = ch;
@@ -476,13 +456,12 @@ static int fetch_data(void) {
     
     modem_send(fd, "Connection: close\r\n\r\n");
 
-    bytes_read = modem_read_bulk(fd, g_buffer, BUFFER_SIZE - 1, 3000);
+    bytes_read = modem_read_bulk(fd, g_buffer, BUFFER_SIZE - 1, SECONDS(30));
     g_buffer[bytes_read] = '\0';
     close(fd);
 
     now = time(NULL);
-    now += (TIMEZONE_OFFSET * 3600); 
-    t = localtime(&now);
+    t = localtime(&now); /* in the time zone the Picocomputer is set to */
     strftime(time_str, sizeof(time_str), "%b %d %H:%M", t);
 
     printf(ANSI_CLS);

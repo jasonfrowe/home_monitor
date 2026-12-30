@@ -1,15 +1,11 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.28)
+
+include(${CMAKE_CURRENT_LIST_DIR}/tools/rp6502.cmake)
 
 project(MY-RP6502-PROJECT C ASM)
 
-add_subdirectory(tools)
-
 add_executable(homemonitor)
-rp6502_executable(homemonitor
-    DATA 0x200
-    RESET 0x200
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/main.hlp
-)
+rp6502_executable(homemonitor DATA default RESET default)
 target_sources(homemonitor PRIVATE
     src/main.c
 )

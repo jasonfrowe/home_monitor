@@ -68,15 +68,16 @@ Type|Name|Host|Port|Path|StartTag|EndTag|SkipFirst
 ## Building
 
 ```bash
-cd /Users/rowe/home_monitor/home_monitor
-cmake --build build
+cmake --preset cc65/Release
+cmake --build --preset cc65/Release
 ```
 
-This produces `build/homemonitor.rp6502` ready to run on your RP6502.
+This needs CMake 3.28 or later and a recent cc65, installed as in the [Picocomputer SDK guide](https://picocomputer.github.io/sdk.html#installing-the-prerequisites).
+It produces `build/cc65/release/homemonitor/homemonitor.rp6502`, ready to run on your RP6502.
 
 ## Running
 
-1. Copy **`build/homemonitor.rp6502`** to your USB drive.
+1. Copy **`build/cc65/release/homemonitor/homemonitor.rp6502`** to your USB drive.
 2. Copy **`feeds.txt`** to the same location on the USB drive.
 3. From the RP6502 monitor:
    ```
@@ -86,7 +87,7 @@ This produces `build/homemonitor.rp6502` ready to run on your RP6502.
 
 ## How It Works
 
-1. **Modem Initialization**: Opens the `AT:` device and resets the modem emulator (`ATZ`, `ATE0`).
+1. **Modem Initialization**: Opens the `AT:` device and resets the modem emulator (`ATZ`, `ATE0`), in raw TCP mode (`\N0`).
 2. **TCP Connection**: Uses the Hayes command `ATDhostname:port` to open a raw TCP stream to the server.
 3. **HTTP Request**: Sends a `GET` request with `Connection: close`.
 4. **Data Retrieval**: Uses the standard library `read()` function (Kernel Block Read) to pull data into a 16KB global buffer. This is significantly faster than stack-based operations.
