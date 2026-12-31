@@ -6,7 +6,9 @@ Left, Right, Tab, 1-9    another feed
 Up, Down, PgUp, PgDn     another story
 R                        read all feeds again
 Space                    the tour: everything, one by one
-Esc, Q                   quit
+Esc                      the menu, with QUIT; Q quits at once
+
+Gamepad: D-pad, A refresh, X the tour, Start the menu
 
 feeds.txt has a line for each feed: Type|Name|Host|Port|Path
 Type is 0 for a weather station, 1 for others.

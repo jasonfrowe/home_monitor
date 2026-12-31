@@ -26,8 +26,9 @@ You need a Picocomputer with WiFi (RIA-W), and firmware 0.47 or newer.
 | Up, Down | D-pad | Another story. All of its text is shown |
 | PgUp, PgDn, Home, End | | Further |
 | R | A | Read all feeds again |
-| Space | Start | The tour |
-| Esc, Q | Home | Quit |
+| Space | X | The tour |
+| Esc | Start | The menu: tour, refresh, and quit |
+| Q | | Quit at once |
 
 ## Setting it up
 

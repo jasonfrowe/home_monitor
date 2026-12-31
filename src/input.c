@@ -23,7 +23,9 @@ typedef struct {
 } control_t;
 
 static const control_t controls[] = {
-    {KEY(HID_KEY_ESCAPE), ACTION_QUIT, ACTION_QUIT, 0},
+    {KEY(HID_KEY_ESCAPE), ACTION_MENU, ACTION_MENU, 0},
+    {KEY(HID_KEY_ENTER), ACTION_OK, ACTION_OK, 0},
+    {KEY(HID_KEY_BACKSPACE), ACTION_CANCEL, ACTION_CANCEL, 0},
     {KEY(HID_KEY_Q), ACTION_QUIT, ACTION_QUIT, 0},
     {KEY(HID_KEY_ARROW_UP), ACTION_UP, ACTION_PAGE_UP, 8},
     {KEY(HID_KEY_ARROW_DOWN), ACTION_DOWN, ACTION_PAGE_DOWN, 8},
@@ -50,9 +52,10 @@ static const control_t controls[] = {
     {PAD(0, 0x02), ACTION_DOWN, ACTION_DOWN, 8},
     {PAD(0, 0x04), ACTION_BACK, ACTION_BACK, 0},
     {PAD(0, 0x08), ACTION_NEXT, ACTION_NEXT, 0},
-    {PAD(2, 0x01), ACTION_REFRESH, ACTION_REFRESH, 0}, // A
-    {PAD(3, 0x08), ACTION_TOUR, ACTION_TOUR, 0},       // Start
-    {PAD(3, 0x10), ACTION_QUIT, ACTION_QUIT, 0},       // Home
+    {PAD(2, 0x01), ACTION_OK, ACTION_OK, 0},         // A
+    {PAD(2, 0x02), ACTION_CANCEL, ACTION_CANCEL, 0}, // B
+    {PAD(2, 0x08), ACTION_TOUR, ACTION_TOUR, 0},     // X
+    {PAD(3, 0x08), ACTION_MENU, ACTION_MENU, 0},     // Start
 };
 #define CONTROLS (sizeof(controls) / sizeof(controls[0]))
 

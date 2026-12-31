@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     if (demo) feeds_load("ROM:demo.txt");
     input_init();
     ui_init();
-    if (demo) ui_say("This is a demo: there's no feeds.txt. See help, or README.md    Esc quit");
+    if (demo) ui_say("This is a demo: there's no feeds.txt. See help, or README.md    Esc: menu");
 
     uint8_t vsync = RIA.vsync, loading = MAX_FEEDS;
     for (;;) {
@@ -36,7 +36,7 @@ int main(int argc, char **argv) {
         if (!frames) continue;
         vsync += frames;
         ui_frame(frames);
-        uint8_t action = input_read(frames);
+        uint8_t action = ui_menu(input_read(frames));
         if (action == ACTION_QUIT) return 0;
         if (action == ACTION_REFRESH) feeds_refresh();
         else if (action) ui_action(action);

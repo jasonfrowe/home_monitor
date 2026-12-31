@@ -22,7 +22,7 @@ ROWS = 27
 def screens(folder, script, *args):
     """Runs a script. Each line "look" in it gives a screen: a list of rows."""
     dump = f"dump xram:0 {ROWS * 160}"
-    (folder / "script.txt").write_text(script.replace("look", dump) + "\npress escape\nrun 20\nexpect exit 0\n")
+    (folder / "script.txt").write_text(script.replace("look", dump) + "\npress q\nrun 20\nexpect exit 0\n")
     r = subprocess.run([BUILD / "rp6502-emu", BUILD / "homemonitor.rp6502", "--script", "script.txt", "--", *args], cwd=folder,
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-300:] + r.stderr
@@ -47,6 +47,18 @@ def demo(folder):
     has(news, "7 stories", "A home computer from 1982", "do the rest: USB, VGA,")
     has(down, "Sécurité: why HTTPS", "becomes 6.", "«Français»")
     has(wrong, "The file isn't there")
+
+
+def menu(folder):
+    def pad(button):
+        return f"pad 0 press {button}\nrun 3\npad 0 release {button}\nrun 30\n"
+
+    opened, on, resumed, tour = screens(folder, "pad 0 connect western sticks\nrun 150\n" + pad("start") + "look\n" + pad("down") + pad("b") + "look\n"
+        + key("escape") + key("escape") + "look\n" + pad("start") + pad("down") + pad("a") + "look\n" + pad("select") + pad("home") + pad("start") + pad("up") + "look"
+        + "\npad 0 press a\nrun 20\nexpect exit 0")[:4]
+    has(opened, "RESUME", "TOUR", "REFRESH", "QUIT")
+    for s in (on, resumed, tour):
+        assert not any("RESUME" in r for r in s)
 
 
 def parser(folder):
@@ -87,7 +99,7 @@ def compiler(_):
 
 
 failed = 0
-for test in (demo, parser, many, proxy, compiler):
+for test in (demo, menu, parser, many, proxy, compiler):
     with tempfile.TemporaryDirectory() as folder:
         try:
             test(Path(folder))

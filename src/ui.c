@@ -99,6 +99,17 @@ static uint8_t lay_out(uint8_t i) {
     return line_count;
 }
 
+// ---- The menu, over the list ----
+
+#define MENU_ROW   6 // In the list's rows
+#define MENU_X     (LIST_X + 14)
+#define MENU_WIDTH 22
+static const char *const menu_text[] = {"RESUME", "TOUR", "REFRESH", "QUIT"};
+static const uint8_t menu_does[] = {ACTION_NONE, ACTION_TOUR, ACTION_REFRESH, ACTION_QUIT};
+#define MENU_LINES (sizeof(menu_does) / sizeof(menu_does[0]))
+
+static uint8_t menu; // 0: it's closed; else the line, from 1
+
 // ---- What changes ----
 
 static void draw_list(void) {
@@ -166,6 +177,28 @@ void ui_action(uint8_t action) {
     default:
         if (action >= ACTION_FEED_1 && action - ACTION_FEED_1 < feed_count) show(action - ACTION_FEED_1);
     }
+}
+
+uint8_t ui_menu(uint8_t action) {
+    uint8_t does = ACTION_NONE;
+    if (!menu) {
+        if (action != ACTION_MENU) return action == ACTION_OK ? ACTION_REFRESH : action;
+        menu = 1;
+    } else if (action == ACTION_UP) {
+        menu = menu > 1 ? menu - 1 : MENU_LINES;
+    } else if (action == ACTION_DOWN) {
+        menu = menu < MENU_LINES ? menu + 1 : 1;
+    } else if (action == ACTION_OK) {
+        does = menu_does[menu - 1];
+        menu = 0;
+    } else if (action == ACTION_MENU || action == ACTION_CANCEL) {
+        menu = 0;
+    } else {
+        return action == ACTION_QUIT ? action : ACTION_NONE;
+    }
+    tour_for = 0;
+    draw_list();
+    return does;
 }
 
 void ui_feed(uint8_t i) {
@@ -378,6 +411,12 @@ static void draw_list_row(void) {
     } else if (!f->stories && list_row == 3 && f->state == FEED_WRONG) {
         text_put(LIST_X, "It's tried again every few seconds. R: now", LIST_WIDTH, DIM);
     }
+    if (menu && list_row >= MENU_ROW && list_row < MENU_ROW + MENU_LINES + 2) {
+        uint8_t i = list_row - MENU_ROW; // The first and the last are margins
+        for (uint8_t x = MENU_X; x < MENU_X + MENU_WIDTH; ++x) text_char(x, ' ', PLAIN);
+        text_back(MENU_X, MENU_WIDTH, i == menu ? ACCENT : PANEL);
+        if (i && i <= MENU_LINES) text_put(MENU_X + 3, menu_text[i - 1], MENU_WIDTH - 4, i == menu ? BACK : PLAIN);
+    }
     text_show(ROW_LIST + list_row, SIDE_WIDTH, SCROLL_X);
     ++list_row;
 }
@@ -398,7 +437,7 @@ static void draw_scroll(void) {
 static void draw_foot(void) {
     text_begin(DIM, PANEL);
     if (said) text_put(1, said, COLS - 2, BRIGHT);
-    else text_put(1, "\x1B \x1A 1-9 feed    \x18 \x19 PgUp PgDn story    R refresh    Space tour    Esc quit", COLS - 2, DIM);
+    else text_put(1, "\x1B \x1A 1-9 feed    \x18 \x19 PgUp PgDn story    R refresh    Space tour    Esc menu", COLS - 2, DIM);
     text_show(ROW_FOOT, 0, COLS);
 }
 
@@ -459,7 +498,7 @@ void ui_frame(uint8_t frames) {
         stage_bar((uint16_t)(left / (EVERY_MS / 640 + 1)), false);
     }
 
-    if (!touring) return;
+    if (!touring || menu) return;
     tour_for += 30;
     if (tour_for < TOUR_FRAMES) return;
     tour_for = 0;

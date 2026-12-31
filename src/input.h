@@ -15,6 +15,9 @@ typedef enum {
     ACTION_NEXT,
     ACTION_REFRESH,
     ACTION_TOUR,
+    ACTION_OK,     // Chooses in the menu; else it refreshes
+    ACTION_CANCEL, // Closes the menu
+    ACTION_MENU,
     ACTION_QUIT,
     ACTION_FEED_1, // and 9 more
 } action_t;
