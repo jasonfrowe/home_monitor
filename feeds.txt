@@ -4,4 +4,8 @@
 1|Slashdot|192.168.1.50|8080|/slashdot
 1|CBC News|192.168.1.50|8080|/cbc
 1|BBC News|192.168.1.50|8080|/bbc
-1|Sherbrooke Weather|192.168.1.50|8080|/wea
+1|Sherbrooke|192.168.1.50|8080|/wea
+1|Globe and Mail|192.168.1.50|8080|/globe
+1|Atari|192.168.1.50|8080|/atari
+1|Picocomputer|192.168.1.50|8080|/pico
+1|Hackaday Retro|192.168.1.50|8080|/hackaday

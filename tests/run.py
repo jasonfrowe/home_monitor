@@ -85,12 +85,19 @@ def many(folder):
 
 
 def proxy(_):
-    p = rss_proxy.plain
+    p, p_date = rss_proxy.plain, rss_proxy.when
     assert p("<p>One</p><p>T<b>w</b>o &amp; 3</p>", 99) == "One Two & 3"
     assert p("<b>A:</b> 1<br/>\n<b>B:</b> 2<br/>C: 3<br/>D: 4<br/>", 99) == "A: 1; B: 2; C: 3; D: 4"
     assert p("one two three four", 13) == "one two..."
     small = rss_proxy.small('<feed xmlns="http://www.w3.org/2005/Atom"><title>T</title><entry><title>A &amp; B</title><summary>S</summary></entry></feed>'.encode())
     assert b"<item><title>A &amp; B</title><description>S</description></item>" in small, small
+    # Several feeds as one: by date, whatever the kind, and with a share for each
+    assert p_date("Fri, 01 Jan 2027 10:00:00 EST") == p_date("2027-01-01T15:00:00Z") > p_date("2027-01-01") > p_date("what?")
+    busy = [(p_date(f"2027-01-{d:02}"), f"Busy {d}", "text") for d in range(1, 31)]
+    quiet = [(p_date("2026-10-09"), "Quiet", "Quiet")]
+    found = rss_proxy.together([("", busy), ("Q: ", quiet)])
+    assert [t for _, t, _ in found] == [f"Busy {d}" for d in range(30, 23, -1)] + ["Q: Quiet"], found
+    assert found[-1][2] == "" and found[0][2] == "text"
 
 
 def compiler(_):
